@@ -57,6 +57,12 @@ export const TUNING_CASES: CorpusCase[] = [
     "Bonjour,\n\nNous vous confirmons votre entretien pour le poste de Chef de projet digital le 12 janvier à 10h dans nos locaux.\n\nLumen & Fils"),
   about("interview", "Quartz Energy", "DevOps Engineer", "Quartz Energy Careers <careers@quartz-energy.example>", "Your interview for DevOps Engineer",
     "Dear Alix,\n\nYour interview is confirmed for Tuesday at 3pm. You will meet two members of the platform team.\n\nQuartz Energy Talent Team"),
+  about("interview", "Quai Nord", "Développeur Next.js", "Alix Test <alix.test@gmail.example>", "Votre candidature chez Quai Nord",
+    "Bonjour,\n\nNous vous invitons à un entretien en visio pour le poste de Développeur Next.js chez Quai Nord.\n\nL'équipe Quai Nord"),
+  about("interview", "Quai Nord", "Développeur Next.js", "Alix Test <alix.test@gmail.example>", "Votre candidature chez Quai Nord",
+    "Bonjour,\n\nNous vous convions à un entretien dans nos locaux pour le poste de Développeur Next.js chez Quai Nord.\n\nL'équipe Quai Nord"),
+  about("interview", "Quai Nord", "Développeur Next.js", "Alix Test <alix.test@gmail.example>", "Votre candidature chez Quai Nord",
+    "Bonjour,\n\nNous vous proposons un entretien jeudi à 14h pour le poste de Développeur Next.js chez Quai Nord.\n\nL'équipe Quai Nord"),
 
   // Offer
   about("offer", "Studio Mirabelle", "Lead front-end", "Studio Mirabelle <jobs@studio-mirabelle.example>", "Proposition d'embauche",

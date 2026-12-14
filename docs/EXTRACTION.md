@@ -20,14 +20,14 @@ All emails are synthetic, French and English, written by the same author as the 
 
 | | Tuning set | Exam set, first run |
 |---|---|---|
-| Category | 46 / 46 | 35 / 36 |
-| Company | 46 / 46 | 34 / 36 |
-| Job title | 46 / 46 | 33 / 36 |
+| Category | 49 / 49 | 35 / 36 |
+| Company | 49 / 49 | 34 / 36 |
+| Job title | 49 / 49 | 33 / 36 |
 | Unrelated emails wrongly kept | 0 / 12 | 0 / 11 |
 | Confirmations sure enough to be created without asking | 15 / 16 | 7 / 10 |
 | Of which fully correct | 15 / 15 | 7 / 7 |
 
-The rules were adjusted on the tuning set only. The exam set was run once, after that, and no rule was changed because of it. Four cases and one rule were added later, after trying the page by hand: job titles such as "Développeur Next.js" or "Chef d'équipe" were missed.
+The rules were adjusted on the tuning set only. The exam set was run once, after that, and no rule was changed because of it. Seven cases and two rules were added later, after trying the app by hand: "nous vous invitons à un entretien" was missed when the subject did not mention it, and job titles such as "Développeur Next.js" or "Chef d'équipe" were missed.
 
 **What this does not prove.** The target is 98 % precision on created applications. 22 out of 22 is encouraging, but far too few to establish 98 %, and real emails will be messier. Only real mailboxes (M4) can answer.
 

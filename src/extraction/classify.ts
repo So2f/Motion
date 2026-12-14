@@ -42,7 +42,7 @@ const OFFER = [
 ];
 
 const INTERVIEW = [
-  /(invite[rz]?|convie[rz]?|convoque[rz]?|convocation|invitation|convenir|confirm\w*|propose\w*|planifie[rz]?|fixer|revoir)\b.{0,50}\b(entretien|rendez-vous|rdv)\b/,
+  /(invit\w+|convi\w+|convo[cq]\w+|convenir|confirm\w*|propos\w*|planifi\w+|fix(er|ons)|revoir)\b.{0,50}\b(entretien|rendez-vous|rdv)\b/,
   /(souhait\w+|aimer\w+|serions ravis de|voudrions) (vous|te) (rencontrer|revoir)/,
   /(invite|schedule|book|arrange|confirm)\b.{0,50}\b(interview|call|meet)\b/,
   /\binterview\b.{0,30}\b(confirmed|scheduled|invitation)|your interview (is|for|on|with)/,
@@ -77,6 +77,11 @@ const CONDITION =
 
 const matches = (patterns: RegExp[], text: string) =>
   patterns.some((pattern) => pattern.test(text));
+
+/** Cheap first look at a header. Only false when the email is clearly something else. */
+export function mayBeRelevant(subject: string, snippet: string): boolean {
+  return !matches(UNRELATED, normalize(`${subject}\n${snippet}`));
+}
 
 /** null when the email says nothing about an application already sent. */
 export function classify(subject: string, text: string): Category | null {

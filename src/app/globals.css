@@ -140,3 +140,20 @@
     box-shadow: 0 12px 25px -5px rgb(0 0 0 / 0.1);
   }
 }
+
+@utility progress-searching {
+  animation: progress-searching 1.6s ease-in-out infinite alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes progress-searching {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}

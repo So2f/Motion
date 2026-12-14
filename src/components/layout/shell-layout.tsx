@@ -29,7 +29,7 @@ import {
 const NAVIGATION = [
   { title: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
   { title: "Candidatures", href: "/applications", icon: Briefcase },
-  { title: "Lire un email", href: "/read-email", icon: MailOpen },
+  { title: "Import Gmail", href: "/gmail", icon: MailOpen },
 ];
 
 export function ShellLayout({ children }: { children: ReactNode }) {

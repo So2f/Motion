@@ -1,6 +1,6 @@
 # Motion
 
-Keep track of your job applications. Work in progress: manual tracking only, stored in your browser.
+Keep track of your job applications. Work in progress: manual tracking and a Gmail import prototype (`docs/GMAIL.md`), stored in your browser.
 
 ```bash
 npm install

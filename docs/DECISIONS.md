@@ -50,3 +50,11 @@ The Applications page opens on the draggable board, with a switch to the list. I
 **Email events carry the email's date**, not the time they were added. The history shows the day only, marked "par email".
 
 **Sample emails exist only in demo mode**, so fictional applications never reach the user's own data.
+
+## Gmail prototype before accounts
+
+Planned order was M3 (accounts), then M4 (Gmail). The founder pointed out that pasting emails one by one is worth little: the value is the automatic import. A browser-only prototype tests that first, with no server to build and no email leaving the user's machine. Continuous sync will still need M3.
+
+**The whole first import is reviewed** before saving. Applying certain results without asking is left for continuous sync, once accuracy is known on real mailboxes.
+
+**"Read an email" left the navigation.** It stays linked from the import page for people without Gmail.

@@ -46,6 +46,8 @@ type ApplicationsContextValue = {
   /** Each resolves to false when the change could not be saved. */
   create: (input: ApplicationInput, email?: EmailOrigin) => Promise<boolean>;
   update: (id: string, changes: Changes, email?: EmailOrigin) => Promise<boolean>;
+  /** Adds or replaces several applications at once, after an import. */
+  saveAll: (changed: Application[]) => Promise<boolean>;
   remove: (id: string) => Promise<boolean>;
 };
 
@@ -156,6 +158,10 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
         const updated = updateApplication(current, changes, domainContext(email));
         return commit(upsert(applications, updated), (target) => target.save(updated));
       },
+      saveAll: (changed) =>
+        commit(changed.reduce(upsert, applications), async (target) => {
+          for (const application of changed) await target.save(application);
+        }),
       remove: (id) =>
         commit(
           applications.filter((application) => application.id !== id),
