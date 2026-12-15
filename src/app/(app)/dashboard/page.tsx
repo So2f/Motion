@@ -6,7 +6,9 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 export default function DashboardPage() {
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold tracking-tight text-gray-900">Tableau de bord</h1>
+      <h1 className="mb-6 text-3xl font-bold tracking-tight text-gray-900">
+        Tableau de bord
+      </h1>
       <DashboardView />
     </>
   );

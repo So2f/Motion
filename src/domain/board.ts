@@ -4,11 +4,16 @@ import { STAGES, type Application } from "./application";
 export const COLUMNS = [...STAGES, "closed"] as const;
 export type Column = (typeof COLUMNS)[number];
 
-export function columnOf({ stage, outcome }: Pick<Application, "stage" | "outcome">): Column {
+export function columnOf({
+  stage,
+  outcome,
+}: Pick<Application, "stage" | "outcome">): Column {
   return outcome ? "closed" : stage;
 }
 
-export function groupByColumn(applications: Application[]): Record<Column, Application[]> {
+export function groupByColumn(
+  applications: Application[],
+): Record<Column, Application[]> {
   const groups: Record<Column, Application[]> = {
     saved: [],
     applied: [],
@@ -17,7 +22,9 @@ export function groupByColumn(applications: Application[]): Record<Column, Appli
     offer: [],
     closed: [],
   };
-  for (const application of [...applications].sort((a, b) => a.position - b.position)) {
+  for (const application of [...applications].sort(
+    (a, b) => a.position - b.position,
+  )) {
     groups[columnOf(application)].push(application);
   }
   return groups;

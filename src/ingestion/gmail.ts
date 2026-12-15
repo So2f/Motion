@@ -11,13 +11,25 @@ const MAX_ATTEMPTS = 5;
 
 /** Wide on purpose: the extraction rules decide, this only avoids reading the whole mailbox. */
 const KEYWORDS = [
-  "subject:candidature", "subject:postulé", "subject:entretien", "subject:recrutement",
-  "subject:application", "subject:applying", "subject:interview",
-  '"votre candidature"', '"ta candidature"', '"avoir postulé"', '"votre entretien"',
-  '"your application"', '"for applying"', '"offer letter"', '"promesse d\'embauche"',
+  "subject:candidature",
+  "subject:postulé",
+  "subject:entretien",
+  "subject:recrutement",
+  "subject:application",
+  "subject:applying",
+  "subject:interview",
+  '"votre candidature"',
+  '"ta candidature"',
+  '"avoir postulé"',
+  '"votre entretien"',
+  '"your application"',
+  '"for applying"',
+  '"offer letter"',
+  '"promesse d\'embauche"',
 ];
 
-export type GmailErrorCode = "expired" | "api_disabled" | "forbidden" | "quota" | "unavailable";
+export type GmailErrorCode =
+  "expired" | "api_disabled" | "forbidden" | "quota" | "unavailable";
 
 /** Carries a code only: responses may quote emails, so they never reach an error message. */
 export class GmailError extends Error {
@@ -34,7 +46,9 @@ type Part = {
   body?: { data?: string };
   parts?: Part[];
 };
-const headersSchema = z.array(z.object({ name: z.string(), value: z.string() }));
+const headersSchema = z.array(
+  z.object({ name: z.string(), value: z.string() }),
+);
 const partSchema: z.ZodType<Part> = z.object({
   mimeType: z.string().optional(),
   filename: z.string().optional(),
@@ -57,11 +71,17 @@ const messageSchema = z.object({
 /** Read-only access to Gmail from the browser. The token stays in memory. */
 export function createGmailMailbox(
   accessToken: string,
-  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  sleep: (ms: number) => Promise<void> = (ms) =>
+    new Promise((resolve) => setTimeout(resolve, ms)),
 ): Mailbox {
   let nextSlot = 0;
 
-  const request = async <T>(path: string, cost: number, schema: z.ZodType<T>, signal: AbortSignal) => {
+  const request = async <T>(
+    path: string,
+    cost: number,
+    schema: z.ZodType<T>,
+    signal: AbortSignal,
+  ) => {
     for (let attempt = 1; ; attempt++) {
       const now = Date.now();
       const wait = nextSlot - now;
@@ -80,10 +100,14 @@ export function createGmailMailbox(
         // Not attached as a cause: the details could quote the email.
         throw new UnreadableEmailError("Unexpected Gmail response");
       }
-      if (response.status === 404) throw new UnreadableEmailError("Email not found");
+      if (response.status === 404)
+        throw new UnreadableEmailError("Email not found");
 
       const code = await errorCode(response);
-      if ((code !== "quota" && code !== "unavailable") || attempt === MAX_ATTEMPTS) {
+      if (
+        (code !== "quota" && code !== "unavailable") ||
+        attempt === MAX_ATTEMPTS
+      ) {
         throw new GmailError(code);
       }
       await sleep(2 ** attempt * 1000);
@@ -111,14 +135,28 @@ export function createGmailMailbox(
     },
     async readHeader(id, signal) {
       const path = `/${encodeURIComponent(id)}?format=metadata&metadataHeaders=Subject`;
-      const { payload, snippet } = await request(path, COST.header, messageSchema, signal);
+      const { payload, snippet } = await request(
+        path,
+        COST.header,
+        messageSchema,
+        signal,
+      );
       return { subject: header(payload, "subject"), snippet };
     },
     async readMessage(id, signal) {
       const path = `/${encodeURIComponent(id)}?format=full`;
-      const { payload, internalDate } = await request(path, COST.message, messageSchema, signal);
+      const { payload, internalDate } = await request(
+        path,
+        COST.message,
+        messageSchema,
+        signal,
+      );
       return {
-        email: { from: header(payload, "from"), subject: header(payload, "subject"), body: bodyOf(payload) },
+        email: {
+          from: header(payload, "from"),
+          subject: header(payload, "subject"),
+          body: bodyOf(payload),
+        },
         receivedAt: new Date(Number(internalDate)),
       };
     },
@@ -131,7 +169,8 @@ async function errorCode(response: Response): Promise<GmailErrorCode> {
   if (response.status >= 500) return "unavailable";
   const details = await response.text().catch(() => "");
   if (/rateLimitExceeded/i.test(details)) return "quota";
-  if (/accessNotConfigured|SERVICE_DISABLED/.test(details)) return "api_disabled";
+  if (/accessNotConfigured|SERVICE_DISABLED/.test(details))
+    return "api_disabled";
   return "forbidden";
 }
 
@@ -140,7 +179,11 @@ function bodyOf(payload: Part): string {
   const texts: Record<string, string> = {};
   const visit = (part: Part) => {
     const type = part.mimeType ?? "";
-    if (!part.filename && part.body?.data && (type === "text/plain" || type === "text/html")) {
+    if (
+      !part.filename &&
+      part.body?.data &&
+      (type === "text/plain" || type === "text/html")
+    ) {
       texts[type] ??= decode(part);
     }
     part.parts?.forEach(visit);
@@ -159,7 +202,9 @@ function decode({ body, headers }: Part): string {
     throw new UnreadableEmailError("Malformed email body");
   }
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  const contentType = headers?.find(({ name }) => name.toLowerCase() === "content-type")?.value;
+  const contentType = headers?.find(
+    ({ name }) => name.toLowerCase() === "content-type",
+  )?.value;
   const charset = /charset="?([\w-]+)/i.exec(contentType ?? "")?.[1] ?? "utf-8";
   try {
     return new TextDecoder(charset).decode(bytes);

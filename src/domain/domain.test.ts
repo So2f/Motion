@@ -28,11 +28,19 @@ const FORM: ApplicationFormValues = {
   priority: "medium",
 };
 
-const make = (form: Partial<ApplicationFormValues> = {}, position = 0): Application =>
-  createApplication(applicationInputSchema.parse({ ...FORM, ...form }), position, context);
+const make = (
+  form: Partial<ApplicationFormValues> = {},
+  position = 0,
+): Application =>
+  createApplication(
+    applicationInputSchema.parse({ ...FORM, ...form }),
+    position,
+    context,
+  );
 
 const errorCode = (form: Partial<ApplicationFormValues>) =>
-  applicationInputSchema.safeParse({ ...FORM, ...form }).error?.issues[0]?.message;
+  applicationInputSchema.safeParse({ ...FORM, ...form }).error?.issues[0]
+    ?.message;
 
 describe("form input", () => {
   it("turns empty optional fields into explicit nulls", () => {
@@ -47,7 +55,9 @@ describe("form input", () => {
   });
 
   it("accepts salaries typed with spaces or a decimal comma", () => {
-    expect(applicationInputSchema.parse({ ...FORM, salary: "45 000,5" }).salary).toBe(45000.5);
+    expect(
+      applicationInputSchema.parse({ ...FORM, salary: "45 000,5" }).salary,
+    ).toBe(45000.5);
   });
 
   it.each([
@@ -68,12 +78,18 @@ describe("application lifecycle", () => {
   it("produces a storable application with a creation event", () => {
     const application = make();
     expect(applicationSchema.parse(application)).toEqual(application);
-    expect(application.events).toMatchObject([{ type: "created", to: { stage: "saved" } }]);
+    expect(application.events).toMatchObject([
+      { type: "created", to: { stage: "saved" } },
+    ]);
   });
 
   it("appends progress events without touching older ones", () => {
     const application = make({ stage: "applied" });
-    const updated = updateApplication(application, { stage: "interview" }, context);
+    const updated = updateApplication(
+      application,
+      { stage: "interview" },
+      context,
+    );
     expect(updated.events[0]).toBe(application.events[0]);
     expect(updated.events[1]).toMatchObject({
       type: "progress_changed",
@@ -84,24 +100,36 @@ describe("application lifecycle", () => {
   });
 
   it("does not log an event when only details change", () => {
-    expect(updateApplication(make(), { notes: "Call back" }, context).events).toHaveLength(1);
+    expect(
+      updateApplication(make(), { notes: "Call back" }, context).events,
+    ).toHaveLength(1);
   });
 
   it("keeps the stage reached when closing, and logs the reopening", () => {
-    const closed = updateApplication(make({ stage: "interview" }), { outcome: "rejected" }, context);
+    const closed = updateApplication(
+      make({ stage: "interview" }),
+      { outcome: "rejected" },
+      context,
+    );
     expect(closed).toMatchObject({ stage: "interview", outcome: "rejected" });
     const reopened = updateApplication(closed, { outcome: null }, context);
     expect(reopened.events).toHaveLength(3);
   });
 
   it("dates an application today when it becomes applied", () => {
-    expect(updateApplication(make(), { stage: "applied" }, context).appliedOn).toBe("2026-12-14");
+    expect(
+      updateApplication(make(), { stage: "applied" }, context).appliedOn,
+    ).toBe("2026-12-14");
   });
 
   it("never overwrites a known date nor invents one for later stages", () => {
     const dated = make({ appliedOn: "2026-12-01" });
-    expect(updateApplication(dated, { stage: "applied" }, context).appliedOn).toBe("2026-12-01");
-    expect(updateApplication(make(), { stage: "interview" }, context).appliedOn).toBeNull();
+    expect(
+      updateApplication(dated, { stage: "applied" }, context).appliedOn,
+    ).toBe("2026-12-01");
+    expect(
+      updateApplication(make(), { stage: "interview" }, context).appliedOn,
+    ).toBeNull();
   });
 });
 
@@ -124,7 +152,9 @@ describe("board", () => {
     const column = [make({}, 1), make({}, 2), make({}, 3)];
     for (const index of [0, 1, 2, 3]) {
       const moved = make({}, positionAt(column, index));
-      expect(groupByColumn([...column, moved]).saved.indexOf(moved)).toBe(index);
+      expect(groupByColumn([...column, moved]).saved.indexOf(moved)).toBe(
+        index,
+      );
     }
     expect(positionAt([], 0)).toBe(0);
   });

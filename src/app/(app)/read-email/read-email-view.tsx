@@ -14,7 +14,11 @@ import { extract, type Extraction } from "@/extraction/extract";
 const EMPTY: Email = { from: "", subject: "", body: "" };
 const today = () => format(new Date(), "yyyy-MM-dd");
 
-type Reading = { id: number; extraction: Extraction | null; receivedOn: string };
+type Reading = {
+  id: number;
+  extraction: Extraction | null;
+  receivedOn: string;
+};
 
 export function ReadEmailView() {
   const { isDemo, setDemo } = useApplications();
@@ -50,7 +54,10 @@ export function ReadEmailView() {
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2">
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-white p-6 shadow-lg">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-xl bg-white p-6 shadow-lg"
+      >
         {isDemo ? (
           <div className="space-y-2">
             <p className="text-sm font-medium">Essayer avec un email inventé</p>
@@ -142,8 +149,8 @@ export function ReadEmailView() {
           <div className="space-y-2 rounded-xl bg-white p-6 shadow-lg">
             <p className="font-semibold">Rien à suivre dans cet email</p>
             <p className="text-muted-foreground text-sm">
-              Motion n&apos;y voit pas de nouvelle d&apos;une candidature déjà envoyée. Si
-              c&apos;est une erreur, ajoute-la à la main.
+              Motion n&apos;y voit pas de nouvelle d&apos;une candidature déjà
+              envoyée. Si c&apos;est une erreur, ajoute-la à la main.
             </p>
           </div>
         )}

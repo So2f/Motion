@@ -29,7 +29,9 @@ export function importReadings(
   const found = new Map<string, ImportedApplication>();
   let withoutCompany = 0;
 
-  const ordered = readings.toSorted((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
+  const ordered = readings.toSorted(
+    (a, b) => a.receivedAt.getTime() - b.receivedAt.getTime(),
+  );
   for (const { extraction, receivedAt } of ordered) {
     const { company, jobTitle } = extraction;
     if (!company) {
@@ -40,13 +42,24 @@ export function importReadings(
     if (!match.application && jobTitle) {
       // An earlier email of this company did not give the title: this one does.
       const untitled = [...applications.values()].find(
-        (item) => item.jobTitle === "" && companyKey(item.company) === companyKey(company.value),
+        (item) =>
+          item.jobTitle === "" &&
+          companyKey(item.company) === companyKey(company.value),
       );
-      if (untitled) match = { application: { ...untitled, jobTitle: jobTitle.value }, sure: false };
+      if (untitled)
+        match = {
+          application: { ...untitled, jobTitle: jobTitle.value },
+          sure: false,
+        };
     }
 
     const emailContext = { ...context, email: { receivedAt } };
-    const proposal = propose(extraction, match, receivedAt, format(receivedAt, "yyyy-MM-dd"));
+    const proposal = propose(
+      extraction,
+      match,
+      receivedAt,
+      format(receivedAt, "yyyy-MM-dd"),
+    );
     let application = match.application;
     if (proposal.kind === "create") {
       application = createApplication(
@@ -65,7 +78,11 @@ export function importReadings(
         emailContext,
       );
     } else if (proposal.kind === "update" && application) {
-      application = updateApplication(application, proposal.changes, emailContext);
+      application = updateApplication(
+        application,
+        proposal.changes,
+        emailContext,
+      );
     }
     if (!application) continue;
 
@@ -75,21 +92,34 @@ export function importReadings(
     applications.set(application.id, application);
     found.set(application.id, {
       application,
-      before: previous ? previous.before : (existing.find(({ id }) => id === application.id) ?? null),
-      sure: (previous?.sure ?? true) && (proposal.kind === "nothing" || proposal.sure),
+      before: previous
+        ? previous.before
+        : (existing.find(({ id }) => id === application.id) ?? null),
+      sure:
+        (previous?.sure ?? true) &&
+        (proposal.kind === "nothing" || proposal.sure),
       emails: (previous?.emails ?? 0) + 1,
     });
   }
 
   // Most recent news first, above the cards already on the board.
-  const lastNews = ({ application }: ImportedApplication) => application.events.at(-1)!.occurredAt;
+  const lastNews = ({ application }: ImportedApplication) =>
+    application.events.at(-1)!.occurredAt;
   const top = Math.min(0, ...existing.map(({ position }) => position));
-  const sorted = [...found.values()].sort((a, b) => lastNews(b).localeCompare(lastNews(a)));
+  const sorted = [...found.values()].sort((a, b) =>
+    lastNews(b).localeCompare(lastNews(a)),
+  );
   return {
     found: sorted.map((item, index) =>
       item.before
         ? item
-        : { ...item, application: { ...item.application, position: top - sorted.length + index } },
+        : {
+            ...item,
+            application: {
+              ...item.application,
+              position: top - sorted.length + index,
+            },
+          },
     ),
     withoutCompany,
   };

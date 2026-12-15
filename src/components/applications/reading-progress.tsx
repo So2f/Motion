@@ -12,7 +12,10 @@ export function ReadingProgress({
   progress: { done: number; total: number; kept: number } | null;
   onCancel: () => void;
 }) {
-  const percent = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
+  const percent =
+    progress && progress.total > 0
+      ? Math.round((progress.done / progress.total) * 100)
+      : 0;
 
   return (
     <section className="rounded-xl bg-white p-8 shadow-lg">
@@ -66,7 +69,9 @@ export function ReadingProgress({
                     ? "1 email de recrutement trouvé"
                     : `${progress.kept} emails de recrutement trouvés`}
               </span>
-              <span className="font-semibold text-gray-900 tabular-nums">{percent} %</span>
+              <span className="font-semibold text-gray-900 tabular-nums">
+                {percent} %
+              </span>
             </div>
           )}
         </div>

@@ -46,7 +46,10 @@ const EMAILS: { daysAgo: number; email: Email }[] = [
 export function createDemoMailbox(now: Date): Mailbox {
   const pause = () => new Promise((resolve) => setTimeout(resolve, 200));
   return {
-    search: async () => ({ ids: EMAILS.map((_, index) => String(index)), truncated: false }),
+    search: async () => ({
+      ids: EMAILS.map((_, index) => String(index)),
+      truncated: false,
+    }),
     readHeader: async (id) => {
       await pause();
       const { subject, body } = EMAILS[Number(id)].email;

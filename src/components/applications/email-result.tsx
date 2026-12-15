@@ -37,14 +37,18 @@ export function EmailResult({
     jobTitle: correct(extraction.jobTitle, jobTitle),
   };
   const match: Match = pickedId
-    ? { application: applications.find(({ id }) => id === pickedId) ?? null, sure: true }
+    ? {
+        application: applications.find(({ id }) => id === pickedId) ?? null,
+        sure: true,
+      }
     : findApplication(corrected, applications);
   const { application } = match;
   // An email received today is as recent as now; other days have no known time.
   const isToday = receivedOn === format(new Date(), "yyyy-MM-dd");
   const receivedAt = isToday ? new Date() : new Date(`${receivedOn}T12:00`);
   const proposal = propose(corrected, match, receivedAt, receivedOn);
-  const isIncomplete = proposal.kind === "create" && (!company.trim() || !jobTitle.trim());
+  const isIncomplete =
+    proposal.kind === "create" && (!company.trim() || !jobTitle.trim());
 
   const apply = async () => {
     setIsSaving(true);
@@ -69,7 +73,11 @@ export function EmailResult({
     }
     setIsSaving(false);
     if (saved) {
-      onApplied(proposal.kind === "create" ? "Candidature ajoutée." : "Candidature mise à jour.");
+      onApplied(
+        proposal.kind === "create"
+          ? "Candidature ajoutée."
+          : "Candidature mise à jour.",
+      );
     }
   };
 
@@ -77,16 +85,26 @@ export function EmailResult({
     <section className="space-y-5 rounded-xl bg-white p-6 shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">Ce que Motion a compris</h2>
-        <Badge className={COLUMN_STYLES[CATEGORY_COLUMN[extraction.category]].badge}>
+        <Badge
+          className={COLUMN_STYLES[CATEGORY_COLUMN[extraction.category]].badge}
+        >
           {CATEGORY_LABELS[extraction.category]}
         </Badge>
       </div>
 
       <ResultField label="Entreprise" read={extraction.company} value={company}>
-        <Input value={company} maxLength={200} onChange={(e) => setCompany(e.target.value)} />
+        <Input
+          value={company}
+          maxLength={200}
+          onChange={(e) => setCompany(e.target.value)}
+        />
       </ResultField>
       <ResultField label="Poste" read={extraction.jobTitle} value={jobTitle}>
-        <Input value={jobTitle} maxLength={200} onChange={(e) => setJobTitle(e.target.value)} />
+        <Input
+          value={jobTitle}
+          maxLength={200}
+          onChange={(e) => setJobTitle(e.target.value)}
+        />
       </ResultField>
       <label className="block space-y-1.5 text-sm font-medium">
         Candidature concernée
@@ -115,13 +133,16 @@ export function EmailResult({
           <p className="text-sm">
             {proposal.kind === "create" ? (
               <>
-                Ajouter cette candidature : <strong>{describe(proposal.progress)}</strong>
+                Ajouter cette candidature :{" "}
+                <strong>{describe(proposal.progress)}</strong>
               </>
             ) : proposal.changes.stage ? (
               application && (
                 <>
                   Mettre à jour : {describe(application)} →{" "}
-                  <strong>{describe({ ...application, ...proposal.changes })}</strong>
+                  <strong>
+                    {describe({ ...application, ...proposal.changes })}
+                  </strong>
                 </>
               )
             ) : (
@@ -133,8 +154,13 @@ export function EmailResult({
               Motion n&apos;est pas sûr de lui : vérifie avant de valider.
             </p>
           )}
-          <Button onClick={apply} disabled={isSaving || isIncomplete || status !== "ready"}>
-            {proposal.kind === "create" ? "Ajouter la candidature" : "Mettre à jour"}
+          <Button
+            onClick={apply}
+            disabled={isSaving || isIncomplete || status !== "ready"}
+          >
+            {proposal.kind === "create"
+              ? "Ajouter la candidature"
+              : "Mettre à jour"}
           </Button>
         </div>
       )}
@@ -171,12 +197,18 @@ function ResultField({
   value: string;
   children: ReactNode;
 }) {
-  const hint = !read ? "Pas trouvé dans l'email" : !read.sure ? "À vérifier" : null;
+  const hint = !read
+    ? "Pas trouvé dans l'email"
+    : !read.sure
+      ? "À vérifier"
+      : null;
   return (
     <label className="block space-y-1.5 text-sm font-medium">
       <span className="flex justify-between gap-2">
         {label}
-        {hint && value === (read?.value ?? "") && <span className="text-yellow-800">{hint}</span>}
+        {hint && value === (read?.value ?? "") && (
+          <span className="text-yellow-800">{hint}</span>
+        )}
       </span>
       {children}
     </label>

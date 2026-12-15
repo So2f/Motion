@@ -16,9 +16,18 @@ export const about = (
   from: string,
   subject: string,
   body: string,
-): CorpusCase => ({ email: { from, subject, body }, category, company, jobTitle });
+): CorpusCase => ({
+  email: { from, subject, body },
+  category,
+  company,
+  jobTitle,
+});
 
-export const unrelated = (from: string, subject: string, body: string): CorpusCase => ({
+export const unrelated = (
+  from: string,
+  subject: string,
+  body: string,
+): CorpusCase => ({
   email: { from, subject, body },
   category: null,
   company: null,

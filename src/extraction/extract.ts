@@ -20,5 +20,9 @@ export function extract(email: Email): Extraction | null {
   const category = classify(subject, text);
   if (!category) return null;
   const company = findCompany(from, subject, text);
-  return { category, company, jobTitle: findJobTitle(subject, text, company?.value ?? null) };
+  return {
+    category,
+    company,
+    jobTitle: findJobTitle(subject, text, company?.value ?? null),
+  };
 }

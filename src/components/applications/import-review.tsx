@@ -36,12 +36,19 @@ export function ImportReview({
     Object.fromEntries(
       found.map(({ application, sure }) => [
         application.id,
-        { isPicked: sure, company: application.company, jobTitle: application.jobTitle },
+        {
+          isPicked: sure,
+          company: application.company,
+          jobTitle: application.jobTitle,
+        },
       ]),
     ),
   );
-  const isComplete = ({ company, jobTitle }: Draft) => !!company.trim() && !!jobTitle.trim();
-  const picked = found.filter(({ application: { id } }) => drafts[id].isPicked && isComplete(drafts[id]));
+  const isComplete = ({ company, jobTitle }: Draft) =>
+    !!company.trim() && !!jobTitle.trim();
+  const picked = found.filter(
+    ({ application: { id } }) => drafts[id].isPicked && isComplete(drafts[id]),
+  );
   const change = (id: string, next: Partial<Draft>) =>
     setDrafts((current) => ({ ...current, [id]: { ...current[id], ...next } }));
 
@@ -70,14 +77,17 @@ export function ImportReview({
         </h2>
         <p className="text-muted-foreground text-sm">
           {report.scanned} emails parcourus, {report.readings.length} retenus.
-          {withoutCompany > 0 && ` ${withoutCompany} sans entreprise identifiable, laissés de côté.`}
+          {withoutCompany > 0 &&
+            ` ${withoutCompany} sans entreprise identifiable, laissés de côté.`}
           {report.unreadable > 0 && ` ${report.unreadable} illisibles.`}
-          {report.truncated && " Il y en avait davantage : seuls les plus récents ont été lus."}
+          {report.truncated &&
+            " Il y en avait davantage : seuls les plus récents ont été lus."}
         </p>
         {report.readings.length === 0 && (
           <p className="mt-3 text-sm">
-            Motion n&apos;a pas trouvé de réponse à une candidature sur cette période. Dès que tu
-            postules, relance l&apos;import : la confirmation suffit pour créer la carte.
+            Motion n&apos;a pas trouvé de réponse à une candidature sur cette
+            période. Dès que tu postules, relance l&apos;import : la
+            confirmation suffit pour créer la carte.
           </p>
         )}
       </div>
@@ -93,7 +103,9 @@ export function ImportReview({
                 aria-label={`Garder ${name}`}
                 checked={draft.isPicked && isComplete(draft)}
                 disabled={!isComplete(draft)}
-                onChange={({ target }) => change(application.id, { isPicked: target.checked })}
+                onChange={({ target }) =>
+                  change(application.id, { isPicked: target.checked })
+                }
                 className="accent-primary mt-1 size-4 shrink-0"
               />
               <div className="min-w-0 flex-1 space-y-2">
@@ -107,31 +119,46 @@ export function ImportReview({
                       maxLength={200}
                       value={draft.jobTitle}
                       onChange={({ target }) =>
-                        change(application.id, { jobTitle: target.value, isPicked: true })
+                        change(application.id, {
+                          jobTitle: target.value,
+                          isPicked: true,
+                        })
                       }
                     />
                     <Input
                       aria-label="Entreprise"
                       maxLength={200}
                       value={draft.company}
-                      onChange={({ target }) => change(application.id, { company: target.value })}
+                      onChange={({ target }) =>
+                        change(application.id, { company: target.value })
+                      }
                     />
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   {before ? (
                     <>
-                      <ProgressBadge progress={before} /> → <ProgressBadge progress={application} />
+                      <ProgressBadge progress={before} /> →{" "}
+                      <ProgressBadge progress={application} />
                     </>
                   ) : (
                     <ProgressBadge progress={application} />
                   )}
                   <span className="text-muted-foreground">
-                    {emails > 1 ? `${emails} emails, dernière nouvelle` : "1 email,"} le{" "}
-                    {format(new Date(application.events.at(-1)!.occurredAt), "d MMM yyyy", { locale: fr })}
+                    {emails > 1
+                      ? `${emails} emails, dernière nouvelle`
+                      : "1 email,"}{" "}
+                    le{" "}
+                    {format(
+                      new Date(application.events.at(-1)!.occurredAt),
+                      "d MMM yyyy",
+                      { locale: fr },
+                    )}
                   </span>
                   {!sure && (
-                    <Badge className="border-yellow-200 bg-yellow-100 text-yellow-800">À vérifier</Badge>
+                    <Badge className="border-yellow-200 bg-yellow-100 text-yellow-800">
+                      À vérifier
+                    </Badge>
                   )}
                 </div>
               </div>
@@ -159,7 +186,9 @@ export function ImportReview({
 function ProgressBadge({ progress }: { progress: Progress }) {
   return (
     <Badge className={COLUMN_STYLES[columnOf(progress)].badge}>
-      {progress.outcome ? OUTCOME_LABELS[progress.outcome] : STAGE_LABELS[progress.stage]}
+      {progress.outcome
+        ? OUTCOME_LABELS[progress.outcome]
+        : STAGE_LABELS[progress.stage]}
     </Badge>
   );
 }

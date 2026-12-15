@@ -2,10 +2,32 @@
 const MAX_LENGTH = 20_000;
 
 const ENTITIES: Record<string, string> = {
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "'", lsquo: "'",
-  laquo: "«", raquo: "»", ndash: "-", mdash: "-", hellip: "...",
-  eacute: "é", egrave: "è", ecirc: "ê", agrave: "à", acirc: "â", ccedil: "ç",
-  ocirc: "ô", ucirc: "û", ugrave: "ù", icirc: "î", iuml: "ï", Eacute: "É", Agrave: "À",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  rsquo: "'",
+  lsquo: "'",
+  laquo: "«",
+  raquo: "»",
+  ndash: "-",
+  mdash: "-",
+  hellip: "...",
+  eacute: "é",
+  egrave: "è",
+  ecirc: "ê",
+  agrave: "à",
+  acirc: "â",
+  ccedil: "ç",
+  ocirc: "ô",
+  ucirc: "û",
+  ugrave: "ù",
+  icirc: "î",
+  iuml: "ï",
+  Eacute: "É",
+  Agrave: "À",
 };
 
 /** Everything after one of these lines belongs to another message, or to other jobs. */
@@ -30,7 +52,9 @@ export function toPlainText(body: string): string {
   const lines = tidy(decodeEntities(text)).split("\n");
   // A forwarded or quoted message may start right away: never cut the whole text.
   const start = lines.findIndex((line) => line !== "");
-  const end = lines.findIndex((line, i) => i > start && CUT_LINES.some((cut) => cut.test(line)));
+  const end = lines.findIndex(
+    (line, i) => i > start && CUT_LINES.some((cut) => cut.test(line)),
+  );
   return (end === -1 ? lines : lines.slice(0, end)).join("\n").trim();
 }
 
@@ -49,8 +73,11 @@ export function tidy(text: string): string {
 function decodeEntities(text: string): string {
   return text
     .replace(/&#(\d{1,6});/g, (_, code: string) => fromCodePoint(Number(code)))
-    .replace(/&#x([\da-f]{1,5});/gi, (_, code: string) => fromCodePoint(parseInt(code, 16)))
+    .replace(/&#x([\da-f]{1,5});/gi, (_, code: string) =>
+      fromCodePoint(parseInt(code, 16)),
+    )
     .replace(/&(\w{2,8});/g, (match, name: string) => ENTITIES[name] ?? match);
 }
 
-const fromCodePoint = (code: number) => (code <= 0x10ffff ? String.fromCodePoint(code) : " ");
+const fromCodePoint = (code: number) =>
+  code <= 0x10ffff ? String.fromCodePoint(code) : " ";

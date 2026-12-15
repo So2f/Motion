@@ -17,8 +17,12 @@ export function computeStats(applications: Application[]): ApplicationStats {
     total: applications.length,
     sent: sent.length,
     responded: sent.filter(hasResponse).length,
-    interviewed: sent.filter(({ stage }) => stage === "interview" || stage === "offer").length,
-    offers: sent.filter(({ stage, outcome }) => stage === "offer" || outcome === "accepted").length,
+    interviewed: sent.filter(
+      ({ stage }) => stage === "interview" || stage === "offer",
+    ).length,
+    offers: sent.filter(
+      ({ stage, outcome }) => stage === "offer" || outcome === "accepted",
+    ).length,
   };
 }
 

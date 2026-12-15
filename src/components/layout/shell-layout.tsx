@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Briefcase, LayoutDashboard, MailOpen, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { ApplicationSheet } from "@/components/applications/application-sheet";
 import {
   ApplicationsProvider,
@@ -24,13 +24,8 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-
-// Only list pages that do something. Interviews, analytics and settings come later.
-const NAVIGATION = [
-  { title: "Tableau de bord", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Candidatures", href: "/applications", icon: Briefcase },
-  { title: "Import Gmail", href: "/gmail", icon: MailOpen },
-];
+import { LogoMark } from "./logo";
+import { NAVIGATION } from "./navigation";
 
 export function ShellLayout({ children }: { children: ReactNode }) {
   return (
@@ -56,12 +51,14 @@ function Navigation() {
   return (
     <Sidebar className="border-r-0 shadow-lg">
       <SidebarHeader className="flex-row items-center gap-3 border-b border-gray-100 p-6">
-        <div className="motion-gradient flex size-10 items-center justify-center rounded-xl shadow-lg">
-          <Briefcase aria-hidden className="size-5 text-white" />
-        </div>
+        <LogoMark />
         <div>
-          <p className="text-xl font-bold tracking-tight text-gray-900">Motion</p>
-          <p className="text-xs font-medium text-gray-500">Suivi de candidatures</p>
+          <p className="text-xl font-bold tracking-tight text-gray-900">
+            Motion
+          </p>
+          <p className="text-xs font-medium text-gray-500">
+            Suivi de candidatures
+          </p>
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">
@@ -99,7 +96,9 @@ function Navigation() {
             <div className="flex size-8 items-center justify-center rounded-lg bg-linear-to-r from-purple-400 to-pink-400">
               <Plus aria-hidden className="size-4 text-white" />
             </div>
-            <p className="text-sm font-semibold text-gray-900">Actions rapides</p>
+            <p className="text-sm font-semibold text-gray-900">
+              Actions rapides
+            </p>
           </div>
           <Button
             className="motion-gradient-strong w-full shadow-lg hover:opacity-90"
@@ -158,8 +157,8 @@ function Notices() {
       {isDemo && (
         <div className="bg-accent flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm md:px-8">
           <p>
-            <strong>Mode démo.</strong> Ces candidatures sont fictives et tes essais ne sont pas
-            enregistrés.
+            <strong>Mode démo.</strong> Ces candidatures sont fictives et tes
+            essais ne sont pas enregistrés.
           </p>
           <Button size="sm" variant="outline" onClick={() => setDemo(false)}>
             Quitter la démo
@@ -167,9 +166,12 @@ function Notices() {
         </div>
       )}
       {saveFailed && (
-        <p role="alert" className="text-destructive border-b px-4 py-2 text-sm md:px-8">
-          La dernière modification n&apos;a pas pu être enregistrée dans ce navigateur. Vérifie
-          l&apos;espace disponible, puis réessaie.
+        <p
+          role="alert"
+          className="text-destructive border-b px-4 py-2 text-sm md:px-8"
+        >
+          La dernière modification n&apos;a pas pu être enregistrée dans ce
+          navigateur. Vérifie l&apos;espace disponible, puis réessaie.
         </p>
       )}
     </>

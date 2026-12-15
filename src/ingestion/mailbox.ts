@@ -5,9 +5,18 @@ import { extract, type Extraction } from "@/extraction/extract";
 /** Where emails come from: Gmail, or the fictional mailbox of the demo. */
 export interface Mailbox {
   /** Newest first. `truncated` when there were more than the limit. */
-  search(since: Date, signal: AbortSignal): Promise<{ ids: string[]; truncated: boolean }>;
-  readHeader(id: string, signal: AbortSignal): Promise<{ subject: string; snippet: string }>;
-  readMessage(id: string, signal: AbortSignal): Promise<{ email: Email; receivedAt: Date }>;
+  search(
+    since: Date,
+    signal: AbortSignal,
+  ): Promise<{ ids: string[]; truncated: boolean }>;
+  readHeader(
+    id: string,
+    signal: AbortSignal,
+  ): Promise<{ subject: string; snippet: string }>;
+  readMessage(
+    id: string,
+    signal: AbortSignal,
+  ): Promise<{ email: Email; receivedAt: Date }>;
 }
 
 /** One email is gone or malformed. The others can still be read. */
@@ -15,7 +24,12 @@ export class UnreadableEmailError extends Error {}
 
 /** What is kept of an email: structured facts and a date, never its text. */
 export type Reading = { extraction: Extraction; receivedAt: Date };
-export type MailboxReport = { readings: Reading[]; scanned: number; unreadable: number; truncated: boolean };
+export type MailboxReport = {
+  readings: Reading[];
+  scanned: number;
+  unreadable: number;
+  truncated: boolean;
+};
 
 /** Reads one email at a time and forgets it as soon as its facts are extracted. */
 export async function readMailbox(

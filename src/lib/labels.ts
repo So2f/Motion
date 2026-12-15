@@ -1,4 +1,10 @@
-import type { InputErrorCode, Outcome, Priority, Stage } from "@/domain/application";
+import type {
+  InputErrorCode,
+  Outcome,
+  Priority,
+  Stage,
+} from "@/domain/application";
+import type { ApplicationSource } from "@/domain/application-source";
 import type { Column } from "@/domain/board";
 import type { Category } from "@/extraction/email";
 
@@ -18,7 +24,10 @@ export const OUTCOME_LABELS: Record<Outcome, string> = {
   withdrawn: "Retirée",
 };
 
-export const COLUMN_LABELS: Record<Column, string> = { ...STAGE_LABELS, closed: "Terminée" };
+export const COLUMN_LABELS: Record<Column, string> = {
+  ...STAGE_LABELS,
+  closed: "Terminée",
+};
 
 export const PRIORITY_LABELS: Record<Priority, string> = {
   low: "Basse",
@@ -41,4 +50,21 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   interview: "Entretien",
   offer: "Offre",
   rejection: "Refus",
+};
+
+export const SOURCE_LABELS: Record<ApplicationSource, string> = {
+  linkedin: "LinkedIn",
+  indeed: "Indeed",
+  welcome_to_the_jungle: "Welcome to the Jungle",
+  hellowork: "HelloWork",
+  apec: "Apec",
+  france_travail: "France Travail",
+  glassdoor: "Glassdoor",
+  jobteaser: "JobTeaser",
+  career_site: "Site carrière",
+  agency: "Cabinet de recrutement",
+  referral: "Cooptation",
+  email: "Email direct",
+  other: "Autre",
+  unknown: "Source non renseignée",
 };

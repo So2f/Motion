@@ -12,12 +12,17 @@ export function ApplicationsGate({
 }: {
   children: (visible: Application[]) => ReactNode;
 }) {
-  const { applications, status, query, setQuery, setDemo, setEditor } = useApplications();
+  const { applications, status, query, setQuery, setDemo, setEditor } =
+    useApplications();
   const deferredQuery = useDeferredValue(query);
 
   if (status === "loading") {
     return (
-      <div className="space-y-4" role="status" aria-label="Chargement des candidatures">
+      <div
+        className="space-y-4"
+        role="status"
+        aria-label="Chargement des candidatures"
+      >
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-72 w-full" />
       </div>
@@ -28,8 +33,8 @@ export function ApplicationsGate({
     return (
       <Message title="Tes candidatures sont illisibles">
         <p>
-          Les données enregistrées dans ce navigateur sont endommagées. Rien n&apos;a été effacé ni
-          remplacé.
+          Les données enregistrées dans ce navigateur sont endommagées. Rien
+          n&apos;a été effacé ni remplacé.
         </p>
         <Button variant="outline" onClick={() => window.location.reload()}>
           Réessayer
@@ -42,11 +47,13 @@ export function ApplicationsGate({
     return (
       <Message title="Commence par une candidature">
         <p>
-          Ajoute la dernière offre à laquelle tu as postulé. Le poste et l&apos;entreprise
-          suffisent, le reste peut attendre.
+          Ajoute la dernière offre à laquelle tu as postulé. Le poste et
+          l&apos;entreprise suffisent, le reste peut attendre.
         </p>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button onClick={() => setEditor({ mode: "create" })}>Ajouter une candidature</Button>
+          <Button onClick={() => setEditor({ mode: "create" })}>
+            Ajouter une candidature
+          </Button>
           <Button variant="outline" onClick={() => setDemo(true)}>
             Explorer la démo
           </Button>
@@ -55,7 +62,9 @@ export function ApplicationsGate({
     );
   }
 
-  const visible = applications.filter((item) => matchesSearch(item, deferredQuery));
+  const visible = applications.filter((item) =>
+    matchesSearch(item, deferredQuery),
+  );
   if (visible.length === 0) {
     return (
       <Message title={`Aucun résultat pour « ${deferredQuery.trim()} »`}>

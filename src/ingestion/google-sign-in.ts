@@ -23,7 +23,8 @@ declare global {
   }
 }
 
-export type SignInErrorCode = "script" | "popup_blocked" | "cancelled" | "denied";
+export type SignInErrorCode =
+  "script" | "popup_blocked" | "cancelled" | "denied";
 export class SignInError extends Error {
   constructor(readonly code: SignInErrorCode) {
     super(`Google sign-in failed: ${code}`);
@@ -65,12 +66,19 @@ export async function requestGmailToken(): Promise<string> {
         scope: SCOPE,
         callback: (response) => {
           // The user can sign in and still leave the Gmail box unticked.
-          if (response.access_token && oauth2.hasGrantedAllScopes(response, SCOPE)) {
+          if (
+            response.access_token &&
+            oauth2.hasGrantedAllScopes(response, SCOPE)
+          ) {
             resolve(response.access_token);
           } else reject(new SignInError("denied"));
         },
         error_callback: ({ type }) =>
-          reject(new SignInError(type === "popup_failed_to_open" ? "popup_blocked" : "cancelled")),
+          reject(
+            new SignInError(
+              type === "popup_failed_to_open" ? "popup_blocked" : "cancelled",
+            ),
+          ),
       })
       .requestAccessToken();
   });

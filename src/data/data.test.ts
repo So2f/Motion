@@ -61,17 +61,27 @@ describe("local repository", () => {
   });
 
   it("keeps changes made by another tab", async () => {
-    const [tabA, tabB] = [createLocalRepository(storage), createLocalRepository(storage)];
+    const [tabA, tabB] = [
+      createLocalRepository(storage),
+      createLocalRepository(storage),
+    ];
     await tabA.save(demo[0]);
     await tabB.save(demo[1]);
     expect(await tabA.list()).toHaveLength(2);
   });
 
-  it.each(["{not json", '[{"id":"1"}]'])("refuses to overwrite unreadable data: %s", async (raw) => {
-    storage.setItem(STORAGE_KEY, raw);
-    const repository = createLocalRepository(storage);
-    await expect(repository.list()).rejects.toBeInstanceOf(UnreadableStorageError);
-    await expect(repository.save(demo[0])).rejects.toBeInstanceOf(UnreadableStorageError);
-    expect(storage.getItem(STORAGE_KEY)).toBe(raw);
-  });
+  it.each(["{not json", '[{"id":"1"}]'])(
+    "refuses to overwrite unreadable data: %s",
+    async (raw) => {
+      storage.setItem(STORAGE_KEY, raw);
+      const repository = createLocalRepository(storage);
+      await expect(repository.list()).rejects.toBeInstanceOf(
+        UnreadableStorageError,
+      );
+      await expect(repository.save(demo[0])).rejects.toBeInstanceOf(
+        UnreadableStorageError,
+      );
+      expect(storage.getItem(STORAGE_KEY)).toBe(raw);
+    },
+  );
 });

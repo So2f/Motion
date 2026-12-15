@@ -28,7 +28,7 @@
 ## Open
 
 - Supabase without Prisma for M3 (recommended).
-- Product name: "Motion" and "Autopilot" are both used by existing products.
+- Product name: "Motion" is used by an existing product. "Autopilot" was dropped for "Motion Sync" (December 2026).
 - Dark mode: color variables exist, but there is no switch yet.
 
 ## 2026-12-14: Original visual design restored
@@ -58,3 +58,48 @@ Planned order was M3 (accounts), then M4 (Gmail). The founder pointed out that p
 **The whole first import is reviewed** before saving. Applying certain results without asking is left for continuous sync, once accuracy is known on real mailboxes.
 
 **"Read an email" left the navigation.** It stays linked from the import page for people without Gmail.
+
+## 2026-12-15: Landing page, navigation and hero
+
+**Two route groups.** The public website does not load the workspace code. `/demo` is a shareable link that turns the existing demo on.
+
+**The hero shows a simulated job search that never resets.** `src/components/marketing/showcase/` holds a pure state machine (`simulation.ts`), one timer (`use-simulation.ts`) and a presentation-only board. Two rounds of events keep every column between zero and three cards: what enters a column also leaves it. Applications only move forward, and older offers fade out. It stops when out of view, in a hidden tab or on demand, and does not start by itself with reduced motion.
+
+**No animation library.** Cards are siblings positioned by CSS variables, so a card that changes columns stays the same element and CSS transitions do the rest.
+
+**It is labeled as a simulation**, because automatic tracking does not exist yet. The automation-focused description is ready in `hero-section.tsx`, behind `SYNC_AVAILABLE` in `src/components/marketing/content.ts`.
+
+**"Votre prochain emploi. L'esprit plus libre." rather than "Motion s'occupe du reste".** The second one promises the automation that is still to come. Geist is used on the website only; the app keeps Inter.
+
+**The copy says what exists.** Automatic tracking is announced as coming. "Comment ça marche", "Tarifs" and "Se connecter" appear in the navigation with the pages they lead to.
+
+**Secondary text is #646C66, not #71717A**, which falls to 4.27:1 on mint.
+
+## 2026-12-15: Brand identity, Motion Sync scenarios, waiting list
+
+**Real marks only where a source allows them.** Six drawings from Simple Icons (CC0) are bundled;
+Gmail, LinkedIn and the platforms absent from Simple Icons keep neutral marks. See
+`docs/BRAND_ASSETS.md`.
+
+**A company's logo is found by its official website, never by its name.** `companyWebsite` and
+`source` are optional fields of an application: existing data stays valid, nothing is migrated or
+guessed. Pasting a posting link fills the source when it is empty.
+
+**Real companies in the demos, invented events.** The demo mailbox stays fictional, because it
+imitates real emails.
+
+**The Motion Sync section plays four scenarios in a random order, never the same twice in a row**,
+on a 7-second timeline. A rejection shows "Refus", the label the app uses, rather than "Refusée".
+
+**Neon PostgreSQL with Drizzle**, chosen as the foundation for the future server data. Only the
+waiting list exists for now. See `docs/DATABASE.md`.
+
+**The waiting list never fakes success in production**, and the simulation used in development
+says so on screen.
+
+## Later: source analytics
+
+With the source stored on each application, Motion can later show, without any new data: the
+response rate by source, the time to a first answer by source, and which sources lead to
+interviews. Computed in the browser from the user's own applications, never shared or aggregated
+across users without a separate decision.

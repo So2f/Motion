@@ -6,7 +6,8 @@ export type Field = { value: string; sure: boolean };
 /** Job boards and hiring tools write on behalf of companies: they are never the company. */
 const PLATFORMS =
   /^(linkedin|indeed|greenhouse|lever|smartrecruiters|teamtailor|workable|ashby(hq)?|(my)?workday(jobs)?|wttj|welcome ?(to ?the ?jungle|kit)|hellowork|glassdoor|apec|france ?travail|recruitee|icims|taleo|successfactors|jobvite|bamboohr|personio|flatchr|monster|cadremploi|meteojob)$/;
-const MAILBOXES = /^(gmail|outlook|hotmail|yahoo|icloud|proton(mail)?|orange|free|laposte|live)$/;
+const MAILBOXES =
+  /^(gmail|outlook|hotmail|yahoo|icloud|proton(mail)?|orange|free|laposte|live)$/;
 const TEAM_WORDS =
   /(^|\s)(l'|the )?([ée]quipe|team|service|recrutement|recruitment|recruiting|careers?|hiring|talents?|acquisition|rh|hr|ressources humaines|human resources|jobs?|emploi|carri[èe]res?|no-?reply|ne pas r[ée]pondre)(?=\s|$)/giu;
 
@@ -24,14 +25,24 @@ const COMPANY_PATTERNS = [
   String.raw`\b(?:at|applying to|sent to|application to|interest in|offer from|update from|interview with)\s+`,
 ].map(
   // Names start with a capital or a digit, which leaves out "at this time".
-  (lead) => new RegExp(String.raw`${lead}(?!The |Our |Your )([\p{Lu}\d][^\n!?;:,()]{1,60}?)${NAME_END}`, "gu"),
+  (lead) =>
+    new RegExp(
+      String.raw`${lead}(?!The |Our |Your )([\p{Lu}\d][^\n!?;:,()]{1,60}?)${NAME_END}`,
+      "gu",
+    ),
 );
 
-export function findCompany(from: string, subject: string, text: string): Field | null {
+export function findCompany(
+  from: string,
+  subject: string,
+  text: string,
+): Field | null {
   const { names, domain } = parseSender(from);
   const domainKey = domain ? companyKey(domain) : "";
   const mentioned = COMPANY_PATTERNS.flatMap((pattern) =>
-    [subject, text].flatMap((part) => [...part.matchAll(pattern)].map((match) => match[1].trim())),
+    [subject, text].flatMap((part) =>
+      [...part.matchAll(pattern)].map((match) => match[1].trim()),
+    ),
   ).filter((name) => !PLATFORMS.test(normalize(name)));
 
   // The sender's name wins when its domain or the message confirms it.
@@ -45,12 +56,17 @@ export function findCompany(from: string, subject: string, text: string): Field 
   if (mention) return { value: mention, sure: true };
 
   // The signature often repeats the sender's name.
-  const lines = new Set(text.split("\n").map((line) => companyKey(line.replace(TEAM_WORDS, " "))));
+  const lines = new Set(
+    text.split("\n").map((line) => companyKey(line.replace(TEAM_WORDS, " "))),
+  );
   const signed = names.find((name) => lines.has(companyKey(name)));
   if (signed) return { value: signed, sure: true };
 
-  const counts = mentioned.filter((name) => companyKey(name) === companyKey(mentioned[0]));
-  if (mentioned.length > 0) return { value: mentioned[0], sure: counts.length > 1 };
+  const counts = mentioned.filter(
+    (name) => companyKey(name) === companyKey(mentioned[0]),
+  );
+  if (mentioned.length > 0)
+    return { value: mentioned[0], sure: counts.length > 1 };
   if (names.length > 0) return { value: names[0], sure: false };
   return null;
 }
@@ -58,15 +74,28 @@ export function findCompany(from: string, subject: string, text: string): Field 
 /** Possible company names in the sender, and the name part of its domain. */
 function parseSender(from: string): { names: string[]; domain: string | null } {
   const address = /<?([^\s<>@]+)@([\w.-]+)>?\s*$/.exec(from);
-  const label = from.replace(/<[^>]*>\s*$/, "").replace(/^"|"$/g, "").trim();
-  const domainLabels = (address?.[2] ?? "").toLowerCase().split(".").slice(0, -1);
+  const label = from
+    .replace(/<[^>]*>\s*$/, "")
+    .replace(/^"|"$/g, "")
+    .trim();
+  const domainLabels = (address?.[2] ?? "")
+    .toLowerCase()
+    .split(".")
+    .slice(0, -1);
   const domain =
-    domainLabels.findLast((part) => !/^(co|com|org|net|gouv)$/.test(part) && part.length > 1) ?? "";
-  const isCompanyDomain = domain !== "" && !PLATFORMS.test(domain) && !MAILBOXES.test(domain);
+    domainLabels.findLast(
+      (part) => !/^(co|com|org|net|gouv)$/.test(part) && part.length > 1,
+    ) ?? "";
+  const isCompanyDomain =
+    domain !== "" && !PLATFORMS.test(domain) && !MAILBOXES.test(domain);
 
-  const base = label.includes("@") ? "" : label.replace(/\s+(via|par)\s+.*$/i, "");
+  const base = label.includes("@")
+    ? ""
+    : label.replace(/\s+(via|par)\s+.*$/i, "");
   // "Léo (Acme)", "Léo - Acme", "Léo @ Acme", "Léo from Acme", "Léo de chez Acme"
-  const parts = base.split(/\s*[()|@]\s*|\s+-\s+|\s+(?:from|at|chez|de chez)\s+/i);
+  const parts = base.split(
+    /\s*[()|@]\s*|\s+-\s+|\s+(?:from|at|chez|de chez)\s+/i,
+  );
   // Only tried along with the full name: "Banque de France" must stay whole.
   const afterDe = /\s(?:de\s+|d')(.+)$/i.exec(base)?.[1];
 
@@ -80,7 +109,10 @@ function parseSender(from: string): { names: string[]; domain: string | null } {
     .map((name) => name.replace(TEAM_WORDS, " ").replace(/\s+/g, " ").trim())
     .map((name) => name.replace(/^(de|d'|of)\s*/i, "").replace(/[\s,:-]+$/, ""))
     .filter((name) => name.length > 1 && !PLATFORMS.test(normalize(name)));
-  return { names: [...new Set(names)], domain: isCompanyDomain ? domain : null };
+  return {
+    names: [...new Set(names)],
+    domain: isCompanyDomain ? domain : null,
+  };
 }
 
 const TITLE = String.raw`(?:«\s*|")?([\p{L}\d.][^\n!?;:,«»"]{1,80}?)`;
@@ -104,7 +136,11 @@ const SENTENCE_WORDS =
 const SUBJECT_WORDS =
   /\b(applications?|applying|recrutement|reception|confirmation|reponse|suite|process|received|recue|update|steps?|invitation|offer|equipe|team)\b/;
 
-export function findJobTitle(subject: string, text: string, company: string | null): Field | null {
+export function findJobTitle(
+  subject: string,
+  text: string,
+  company: string | null,
+): Field | null {
   for (const pattern of TITLE_PATTERNS) {
     for (const part of [text, subject]) {
       for (const match of part.matchAll(pattern)) {
@@ -118,7 +154,11 @@ export function findJobTitle(subject: string, text: string, company: string | nu
   const key = company && companyKey(company);
   const lines = text.split("\n").filter(Boolean);
   const companyLine = lines.findIndex(
-    (line, i) => i > 0 && key && line.includes(" · ") && companyKey(line.split(" · ")[0]) === key,
+    (line, i) =>
+      i > 0 &&
+      key &&
+      line.includes(" · ") &&
+      companyKey(line.split(" · ")[0]) === key,
   );
   const above = cleanTitle(lines[companyLine - 1], company);
   if (above) return { value: above, sure: true };
@@ -129,12 +169,18 @@ export function findJobTitle(subject: string, text: string, company: string | nu
   for (const part of parts.length > 1 ? parts : []) {
     const title = cleanTitle(part.replace(/^candidature\s+/i, ""), company);
     if (title && !SUBJECT_WORDS.test(normalize(title)))
-      return { value: title, sure: /candidature|application|entretien|interview/i.test(subject) };
+      return {
+        value: title,
+        sure: /candidature|application|entretien|interview/i.test(subject),
+      };
   }
   return null;
 }
 
-function cleanTitle(raw: string | undefined, company: string | null): string | null {
+function cleanTitle(
+  raw: string | undefined,
+  company: string | null,
+): string | null {
   if (!raw) return null;
   const title = raw
     .replace(/\s*[([]?\b[hf]\s*\/\s*[hf]\b(\s*\/\s*[xn]\b)?[)\]]?/gi, "")

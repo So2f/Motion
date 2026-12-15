@@ -44,7 +44,9 @@ export function createLocalRepository(storage: Storage): ApplicationRepository {
 }
 
 /** Lives only as long as the page: used by demo mode. */
-export function createMemoryRepository(initial: Application[]): ApplicationRepository {
+export function createMemoryRepository(
+  initial: Application[],
+): ApplicationRepository {
   let applications = initial;
   return {
     list: async () => applications,
@@ -57,8 +59,13 @@ export function createMemoryRepository(initial: Application[]): ApplicationRepos
   };
 }
 
-export function upsert(applications: Application[], application: Application): Application[] {
+export function upsert(
+  applications: Application[],
+  application: Application,
+): Application[] {
   return applications.some(({ id }) => id === application.id)
-    ? applications.map((item) => (item.id === application.id ? application : item))
+    ? applications.map((item) =>
+        item.id === application.id ? application : item,
+      )
     : [...applications, application];
 }

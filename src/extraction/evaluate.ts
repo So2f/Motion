@@ -22,16 +22,26 @@ export type Report = {
 /** Compares the engine with the expected answers. Only for synthetic emails: it quotes subjects. */
 export function evaluate(cases: CorpusCase[]): Report {
   const report: Report = {
-    total: cases.length, categoryCorrect: 0, companyCorrect: 0, jobTitleCorrect: 0,
-    autoCreated: 0, autoCreatedCorrect: 0, received: 0, falseAlarms: 0, unrelated: 0, errors: [],
+    total: cases.length,
+    categoryCorrect: 0,
+    companyCorrect: 0,
+    jobTitleCorrect: 0,
+    autoCreated: 0,
+    autoCreatedCorrect: 0,
+    received: 0,
+    falseAlarms: 0,
+    unrelated: 0,
+    errors: [],
   };
   for (const expected of cases) {
     const found = extract(expected.email);
     const company = found?.company?.value ?? null;
     const jobTitle = found?.jobTitle?.value ?? null;
     const okCategory = (found?.category ?? null) === expected.category;
-    const okCompany = key(company, companyKey) === key(expected.company, companyKey);
-    const okTitle = key(jobTitle, normalize) === key(expected.jobTitle, normalize);
+    const okCompany =
+      key(company, companyKey) === key(expected.company, companyKey);
+    const okTitle =
+      key(jobTitle, normalize) === key(expected.jobTitle, normalize);
 
     if (okCategory) report.categoryCorrect++;
     if (okCompany) report.companyCorrect++;
@@ -41,7 +51,11 @@ export function evaluate(cases: CorpusCase[]): Report {
       report.unrelated++;
       if (found) report.falseAlarms++;
     }
-    if (found?.category === "received" && found.company?.sure && found.jobTitle?.sure) {
+    if (
+      found?.category === "received" &&
+      found.company?.sure &&
+      found.jobTitle?.sure
+    ) {
       report.autoCreated++;
       if (okCategory && okCompany && okTitle) report.autoCreatedCorrect++;
     }
@@ -54,4 +68,5 @@ export function evaluate(cases: CorpusCase[]): Report {
   return report;
 }
 
-const key = (value: string | null, toKey: (value: string) => string) => value && toKey(value);
+const key = (value: string | null, toKey: (value: string) => string) =>
+  value && toKey(value);

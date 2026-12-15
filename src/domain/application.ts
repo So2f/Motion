@@ -1,7 +1,15 @@
 import { format } from "date-fns";
 import { z } from "zod";
+import { APPLICATION_SOURCES } from "./application-source";
+import { normalize } from "./text";
 
-export const STAGES = ["saved", "applied", "in_progress", "interview", "offer"] as const;
+export const STAGES = [
+  "saved",
+  "applied",
+  "in_progress",
+  "interview",
+  "offer",
+] as const;
 export const OUTCOMES = ["accepted", "rejected", "withdrawn"] as const;
 export const PRIORITIES = ["low", "medium", "high"] as const;
 
@@ -16,7 +24,10 @@ const outcomeSchema = z.enum(OUTCOMES);
  * Progress is always the full (stage, outcome) pair before and after the change,
  * so any event can be read, or undone, without replaying the ones before it.
  */
-const progressSchema = z.object({ stage: stageSchema, outcome: outcomeSchema.nullable() });
+const progressSchema = z.object({
+  stage: stageSchema,
+  outcome: outcomeSchema.nullable(),
+});
 export type Progress = z.infer<typeof progressSchema>;
 
 const eventBase = {
@@ -49,6 +60,16 @@ export const applicationSchema = z.object({
   /** Calendar day, without time zone. */
   appliedOn: z.iso.date().nullable(),
   jobUrl: httpUrl.nullable(),
+  /**
+   * Where the candidate applied, set by the user or detected from the posting link. Never inferred
+   * from an email sender: a LinkedIn notification is about another employer. Optional because
+   * applications saved before it existed have none.
+   */
+  source: z.enum(APPLICATION_SOURCES).nullish(),
+  /** The name of a source the list does not have, when `source` is "other". */
+  sourceLabel: z.string().max(80).nullish(),
+  /** Official website, given by the user. The only way a company gets its logo. */
+  companyWebsite: httpUrl.nullish(),
   /** Gross yearly amount, in euros. */
   salary: z.number().positive().nullable(),
   recruiter: z.string().nullable(),
@@ -73,8 +94,15 @@ export type InputErrorCode =
 
 const requiredText = z.string().trim().min(1, "required").max(200, "too_long");
 const optionalText = (max: number) =>
-  z.string().trim().max(max, "too_long").transform((value) => value || null);
-const emptyToNull = z.string().trim().transform((value) => value || null);
+  z
+    .string()
+    .trim()
+    .max(max, "too_long")
+    .transform((value) => value || null);
+const emptyToNull = z
+  .string()
+  .trim()
+  .transform((value) => value || null);
 
 /** Parses raw form values (all strings) into validated application fields. */
 export const applicationInputSchema = z.object({
@@ -84,6 +112,26 @@ export const applicationInputSchema = z.object({
   outcome: emptyToNull.pipe(z.enum(OUTCOMES, "invalid_option").nullable()),
   appliedOn: emptyToNull.pipe(z.iso.date("invalid_date").nullable()),
   jobUrl: emptyToNull.pipe(httpUrl.nullable()),
+  source: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || null)
+    .pipe(z.enum(APPLICATION_SOURCES, "invalid_option").nullable()),
+  sourceLabel: z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || null)
+    .pipe(z.string().max(80, "too_long").nullable()),
+  // "spotify.com" is accepted as https://spotify.com.
+  companyWebsite: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const text = value?.trim();
+      if (!text) return null;
+      return /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`;
+    })
+    .pipe(httpUrl.nullable()),
   salary: z
     .string()
     .transform((value) => value.replace(/\s/g, "").replace(",", "."))
@@ -95,6 +143,11 @@ export const applicationInputSchema = z.object({
 });
 export type ApplicationFormValues = z.input<typeof applicationInputSchema>;
 export type ApplicationInput = z.output<typeof applicationInputSchema>;
+
+type IdentityField = "source" | "sourceLabel" | "companyWebsite";
+/** What creating an application needs. Code that knows nothing of the source may leave it out. */
+export type NewApplicationInput = Omit<ApplicationInput, IdentityField> &
+  Partial<Pick<ApplicationInput, IdentityField>>;
 
 /** Clock and id generator, injected to keep the domain deterministic. */
 export type DomainContext = {
@@ -110,7 +163,7 @@ const eventOrigin = ({ now, email }: DomainContext) => ({
 });
 
 export function createApplication(
-  input: ApplicationInput,
+  input: NewApplicationInput,
   position: number,
   context: DomainContext,
 ): Application {
@@ -141,7 +194,11 @@ export function updateApplication(
   context: DomainContext,
 ): Application {
   const { now, newId } = context;
-  const next: Application = { ...application, ...changes, updatedAt: now.toISOString() };
+  const next: Application = {
+    ...application,
+    ...changes,
+    updatedAt: now.toISOString(),
+  };
   const from = { stage: application.stage, outcome: application.outcome };
   const to = { stage: next.stage, outcome: next.outcome };
   if (from.stage === to.stage && from.outcome === to.outcome) return next;
@@ -168,16 +225,23 @@ function defaultAppliedOn(
   return appliedOn ?? (stage === "applied" ? format(now, "yyyy-MM-dd") : null);
 }
 
-export function matchesSearch(application: Application, query: string): boolean {
+export function matchesSearch(
+  application: Application,
+  query: string,
+): boolean {
   const haystack = normalize(
-    [application.jobTitle, application.company, application.recruiter, application.notes]
+    [
+      application.jobTitle,
+      application.company,
+      application.recruiter,
+      application.notes,
+    ]
       .filter(Boolean)
       .join(" "),
   );
-  return normalize(query).split(/\s+/).every((word) => haystack.includes(word));
+  return normalize(query)
+    .split(/\s+/)
+    .every((word) => haystack.includes(word));
 }
 
-/** Case and accent insensitive, so "hermes" finds "Hermès". */
-export function normalize(text: string): string {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-}
+export { normalize };
